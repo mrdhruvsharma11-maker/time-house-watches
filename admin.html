@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Time House · Secret Admin Portal</title>
+  <style>
+    :root {
+      --ink: #11110f;
+      --paper: #f5f2eb;
+      --white: #ffffff;
+      --gold: #c5a46d;
+      --gold-dark: #8c6932;
+      --muted: #6e6960;
+      --line: #e4ddd0;
+      --danger: #b42318;
+      --ok: #166534;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(ellipse at top, #fff 0%, #f5f2eb 70%, #ece6da 100%);
+      color: var(--ink);
+      font: 14px/1.55 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .topbar {
+      background: linear-gradient(110deg, #11120f, #28251e);
+      color: #fff;
+      border-bottom: 1px solid #c5a46d66;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar b { letter-spacing: 0.16em; font-size: 13px; color: #e8d8b7; }
+    .db-pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: #c5a46d25;
+      border: 1px solid #c5a46d66;
+      color: #f3e6cc;
+    }
+    .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 12px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .btn:hover { transform: scale(1.03); border-color: var(--gold); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .btn.primary { background: linear-gradient(120deg, #24231e, #0c0d0b); color: #fff; border-color: #9b7a48; }
+    .btn.danger { background: #fff5f5; color: var(--danger); border-color: #f4c7c3; }
+    .btn.ghost { background: transparent; color: #e8d8b7; border-color: #c5a46d55; }
+
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
+
+    /* Login Card */
+    .login-card {
+      max-width: 420px;
+      margin: 64px auto;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--gold);
+      border-radius: 4px;
+      padding: 28px;
+      box-shadow: 0 18px 45px rgba(17, 17, 15, 0.09);
+    }
+    .login-card h1 { font: 500 24px Georgia, serif; margin-bottom: 6px; }
+    .login-card p { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 12px 0 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d9d2c5;
+      border-radius: 3px;
+      background: #fff;
+      color: var(--ink);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px #c5a46d22;
+    }
+
+    /* Tabs & Stats */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 3px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { transform: scale(1.03); border-color: var(--gold); }
+    .tab-btn.active { background: var(--ink); color: #e8d8b7; border-color: var(--ink); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(17, 17, 15, 0.04);
+    }
+    .stat-card small { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+    .stat-card .val { font: 500 28px Georgia, serif; color: var(--gold-dark); margin-top: 6px; }
+
+    .panel {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(17, 17, 15, 0.05);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .toolbar-filters { display: flex; gap: 10px; flex-wrap: wrap; flex: 1; }
+    .toolbar-filters input { max-width: 280px; }
+    .toolbar-filters select { max-width: 180px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid #eee9e0; vertical-align: middle; }
+    th { background: #f6f2ea; color: #6f5935; font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; }
+    .thumb { width: 46px; height: 46px; object-fit: contain; background: #f4f1ea; border: 1px solid var(--line); border-radius: 3px; }
+    .id-chip {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11px;
+      background: #f4f0e8;
+      border: 1px solid var(--line);
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #eee9df;
+    }
+    .status-Pending { background: #fef3c7; color: #92400e; }
+    .status-Confirmed { background: #dbeafe; color: #1e40af; }
+    .status-Shipped { background: #e0e7ff; color: #3730a3; }
+    .status-Delivered { background: #dcfce7; color: #166534; }
+    .status-Cancelled { background: #fee2e2; color: #991b1b; }
+
+    /* Modal */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 15, 0.58);
+      z-index: 90;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .modal-bg.open { display: flex; align-items: flex-start; justify-content: center; }
+    .modal-box {
+      width: min(720px, 100%);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 22px;
+      margin: 24px auto;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .modal-head h2 { font: 500 22px Georgia, serif; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-full { grid-column: 1 / -1; }
+    .photo-preview-list { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    .photo-preview-item { position: relative; width: 72px; height: 72px; border: 1px solid var(--line); border-radius: 3px; background: #faf8f4; }
+    .photo-preview-item img { width: 100%; height: 100%; object-fit: contain; }
+    .photo-preview-item button {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--danger);
+      color: #fff;
+      font-size: 12px;
+      line-height: 1;
+    }
+    .cat-checks { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 0; }
+    .cat-checks label { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--ink); font-weight: 500; }
+    .cat-checks input { width: auto; }
+
+    .msg { margin-top: 10px; font-size: 13px; color: var(--danger); }
+    .msg.ok { color: var(--ok); }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 780px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: 1fr; }
+      .toolbar-filters input, .toolbar-filters select { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-left">
+      <b>TIME HOUSE · ADMIN</b>
+      <span class="db-pill" id="dbModeBadge">Connecting...</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn ghost" href="index.html">← View Storefront</a>
+      <button class="btn ghost" id="logoutBtn" type="button" hidden>Logout</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- Login View -->
+    <div class="login-card" id="loginView">
+      <h1>Store Admin Login</h1>
+      <p>Enter your admin PIN / password to manage watches, product IDs, prices, orders, and store settings.</p>
+      <form id="loginForm">
+        <label for="adminPassInput">Admin Password / PIN</label>
+        <input id="adminPassInput" type="password" placeholder="Enter Admin PIN" required>
+        <button class="btn primary" type="submit" style="width:100%;margin-top:16px;justify-content:center;padding:11px;">Unlock Admin Panel</button>
+        <div class="msg" id="loginMsg"></div>
+      </form>
+    </div>
+
+    <!-- Main Dashboard View -->
+    <div id="appView" hidden>
+      <div class="stats-grid">
+        <div class="stat-card"><small>Total Watches</small><div class="val" id="statProducts">0</div></div>
+        <div class="stat-card"><small>Total Orders</small><div class="val" id="statOrders">0</div></div>
+        <div class="stat-card"><small>Pending Orders</small><div class="val" id="statPending">0</div></div>
+        <div class="stat-card"><small>Order Value</small><div class="val" id="statRevenue">₹0</div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" type="button" data-tab="productsTab">Products (Full CRUD)</button>
+        <button class="tab-btn" type="button" data-tab="ordersTab">Orders</button>
+        <button class="tab-btn" type="button" data-tab="settingsTab">Store Settings</button>
+      </div>
+
+      <!-- Products Tab -->
+      <div class="panel" id="productsTab">
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input id="adminSearch" type="search" placeholder="Search by ID, brand, or name...">
+            <select id="adminBrandFilter"><option value="">All Brands</option></select>
+          </div>
+          <button class="btn primary" id="addProductBtn" type="button">+ Add New Watch</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Photo</th>
+                <th>Product ID</th>
+                <th>Brand &amp; Name</th>
+                <th>Selling Price</th>
+                <th>MRP</th>
+                <th>Categories</th>
+                <th>Stock</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="productsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Orders Tab -->
+      <div class="panel" id="ordersTab" hidden>
+        <div class="toolbar">
+          <h3 style="font:500 19px Georgia,serif;">Customer Orders</h3>
+          <button class="btn" id="refreshOrdersBtn" type="button">Refresh Orders</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID &amp; Date</th>
+                <th>Customer</th>
+                <th>Address</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Settings Tab -->
+      <div class="panel" id="settingsTab" hidden>
+        <h3 style="font:500 20px Georgia,serif;margin-bottom:14px;">Website &amp; Store Settings</h3>
+        <form id="settingsForm">
+          <div class="form-grid">
+            <div><label>Shop Name</label><input id="sShopName" required></div>
+            <div><label>Tagline</label><input id="sTagline"></div>
+            <div><label>Hero Title</label><input id="sHeroTitle"></div>
+            <div><label>Hero Subtitle</label><input id="sHeroSubtitle"></div>
+            <div><label>WhatsApp Number (with country code)</label><input id="sWhatsapp"></div>
+            <div><label>Display Phone</label><input id="sPhone"></div>
+            <div><label>Email</label><input id="sEmail" type="email"></div>
+            <div><label>Instagram Handle</label><input id="sInstagram"></div>
+            <div><label>Currency Symbol</label><input id="sCurrency" value="₹"></div>
+            <div><label>New Admin Password (leave blank to keep)</label><input id="sAdminPass" type="password" placeholder="Optional new password"></div>
+            <div class="form-full"><label>About Us</label><textarea id="sAbout" rows="3"></textarea></div>
+            <div class="form-full"><label>Footer Text</label><input id="sFooter"></div>
+          </div>
+          <button class="btn primary" type="submit" style="margin-top:16px;padding:11px 20px;">Save Store Settings</button>
+          <span class="msg ok" id="settingsMsg" style="margin-left:12px;"></span>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Product Modal -->
+  <div class="modal-bg" id="productModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="productModalTitle">Edit Watch</h2>
+        <button class="btn" id="closeProductModal" type="button">✕ Close</button>
+      </div>
+      <form id="productForm">
+        <div class="form-grid">
+          <div>
+            <label for="pId">Product ID (Editable) *</label>
+            <input id="pId" required placeholder="e.g. TH-001">
+          </div>
+          <div>
+            <label for="pBrand">Brand *</label>
+            <input id="pBrand" required placeholder="e.g. Tissot, Rolex, Fossil">
+          </div>
+          <div class="form-full">
+            <label for="pName">Watch Name *</label>
+            <input id="pName" required placeholder="e.g. Tissot PRX Powermatic 80">
+          </div>
+          <div>
+            <label for="pPrice">Selling Price (₹) *</label>
+            <input id="pPrice" type="number" min="0" required>
+          </div>
+          <div>
+            <label for="pMrp">Original MRP (₹, for discount badge)</label>
+            <input id="pMrp" type="number" min="0">
+          </div>
+          <div>
+            <label for="pStock">Stock Status</label>
+            <select id="pStock">
+              <option value="In Stock">In Stock</option>
+              <option value="Low Stock">Low Stock</option>
+              <option value="Out of Stock">Out of Stock</option>
+            </select>
+          </div>
+          <div>
+            <label>Visibility</label>
+            <div class="cat-checks">
+              <label><input id="pHiddenHome" type="checkbox"> Hide from default Home grid</label>
+            </div>
+          </div>
+          <div class="form-full">
+            <label>Categories</label>
+            <div class="cat-checks">
+              <label><input type="checkbox" class="pCatCheck" value="Men"> Men</label>
+              <label><input type="checkbox" class="pCatCheck" value="Women"> Women</label>
+              <label><input type="checkbox" class="pCatCheck" value="Automatic"> Automatic</label>
+              <label><input type="checkbox" class="pCatCheck" value="Couple"> Couple</label>
+            </div>
+          </div>
+          <div class="form-full">
+            <label for="pFeatures">Specifications / Features (separate with |)</label>
+            <textarea id="pFeatures" rows="2" placeholder="Sapphire crystal|Stainless steel strap|Water resistant"></textarea>
+          </div>
+          <div class="form-full">
+            <label for="pDesc">Product Description</label>
+            <textarea id="pDesc" rows="3" placeholder="Detailed luxury description..."></textarea>
+          </div>
+          <div class="form-full">
+            <label>Product Photos (Upload image or paste URL)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="pPhotoUpload" type="file" accept="image/*" multiple style="flex:1;min-width:200px;">
+              <input id="pPhotoUrl" type="url" placeholder="https://... image URL" style="flex:1;min-width:200px;">
+              <button class="btn" id="addPhotoUrlBtn" type="button">Add URL</button>
+            </div>
+            <div class="photo-preview-list" id="pPhotoList"></div>
+          </div>
+        </div>
+        <div class="msg" id="productFormMsg"></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
+          <button class="btn" id="cancelProductBtn" type="button">Cancel</button>
+          <button class="btn primary" id="saveProductBtn" type="submit">Save Watch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    let token = sessionStorage.getItem('th_admin_token') || '';
+    let products = [];
+    let orders = [];
+    let editingOriginalId = null;
+    let formPhotos = [];
+
+    function authHeaders() {
+      return {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token
+      };
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await fetch('/api/health');
+        const d = await res.json();
+        $('dbModeBadge').textContent = d.dbMode === 'mongodb' ? 'DB: MongoDB Connected' : 'DB: Local JSON Store';
+      } catch (_) {
+        $('dbModeBadge').textContent = 'Server Offline';
+      }
+    }
+
+    $('loginForm').onsubmit = async (e) => {
+      e.preventDefault();
+      $('loginMsg').textContent = 'Verifying...';
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: $('adminPassInput').value })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        token = data.token;
+        sessionStorage.setItem('th_admin_token', token);
+        $('loginMsg').textContent = '';
+        enterDashboard();
+      } catch (err) {
+        $('loginMsg').textContent = err.message;
+      }
+    };
+
+    $('logoutBtn').onclick = async () => {
+      await fetch('/api/admin/logout', { method: 'POST', headers: authHeaders() }).catch(() => {});
+      token = '';
+      sessionStorage.removeItem('th_admin_token');
+      $('appView').hidden = true;
+      $('logoutBtn').hidden = true;
+      $('loginView').hidden = false;
+    };
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['productsTab', 'ordersTab', 'settingsTab'].forEach((id) => {
+          $(id).hidden = id !== btn.dataset.tab;
+        });
+      };
+    });
+
+    async function enterDashboard() {
+      $('loginView').hidden = true;
+      $('appView').hidden = false;
+      $('logoutBtn').hidden = false;
+      await Promise.all([loadProducts(), loadOrders(), loadSettings()]);
+    }
+
+    async function loadProducts() {
+      const res = await fetch('/api/products');
+      products = await res.json();
+      const brands = [...new Set(products.map((p) => p.brand).filter(Boolean))].sort();
+      $('adminBrandFilter').innerHTML = '<option value="">All Brands</option>' + brands.map((b) => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+      renderProducts();
+      updateStats();
+    }
+
+    function renderProducts() {
+      const q = $('adminSearch').value.trim().toLowerCase();
+      const brand = $('adminBrandFilter').value;
+      const filtered = products.filter((p) => {
+        const matchBrand = !brand || p.brand === brand;
+        const matchText = !q || [p.id, p.brand, p.name].some((v) => String(v || '').toLowerCase().includes(q));
+        return matchBrand && matchText;
+      });
+      $('productsBody').innerHTML = filtered.map((p) => {
+        const photo = (p.photos && p.photos[0]) ? `<img class="thumb" src="${esc(p.photos[0])}" alt="">` : '<span style="color:var(--muted)">No photo</span>';
+        const cats = (p.categories || []).join(', ') || '—';
+        return `
+          <tr>
+            <td>${photo}</td>
+            <td><span class="id-chip">${esc(p.id)}</span></td>
+            <td><div style="font-size:11px;color:var(--gold-dark);text-transform:uppercase;font-weight:700;">${esc(p.brand)}</div><strong>${esc(p.name)}</strong></td>
+            <td><strong>₹${Number(p.price || 0).toLocaleString('en-IN')}</strong></td>
+            <td>₹${Number(p.mrp || 0).toLocaleString('en-IN')}</td>
+            <td>${esc(cats)}</td>
+            <td>${esc(p.stock || 'In Stock')}</td>
+            <td>
+              <div style="display:flex;gap:6px;">
+                <button class="btn js-edit" data-id="${esc(p.id)}" type="button">Edit</button>
+                <button class="btn danger js-del" data-id="${esc(p.id)}" type="button">Delete</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">No watches match your filter.</td></tr>';
+
+      $('productsBody').querySelectorAll('.js-edit').forEach((b) => {
+        b.onclick = () => openProductModal(products.find((x) => x.id === b.dataset.id));
+      });
+      $('productsBody').querySelectorAll('.js-del').forEach((b) => {
+        b.onclick = () => deleteProduct(b.dataset.id);
+      });
+    }
+
+    $('adminSearch').oninput = renderProducts;
+    $('adminBrandFilter').onchange = renderProducts;
+
+    function renderPhotoPreviews() {
+      $('pPhotoList').innerHTML = formPhotos.map((src, i) => `
+        <div class="photo-preview-item">
+          <img src="${esc(src)}" alt="">
+          <button type="button" data-idx="${i}" title="Remove photo">×</button>
+        </div>`).join('');
+      $('pPhotoList').querySelectorAll('button').forEach((btn) => {
+        btn.onclick = () => {
+          formPhotos.splice(Number(btn.dataset.idx), 1);
+          renderPhotoPreviews();
+        };
+      });
+    }
+
+    function openProductModal(p) {
+      $('productFormMsg').textContent = '';
+      if (p) {
+        editingOriginalId = p.id;
+        $('productModalTitle').textContent = `Edit Watch (${p.id})`;
+        $('pId').value = p.id || '';
+        $('pBrand').value = p.brand || '';
+        $('pName').value = p.name || '';
+        $('pPrice').value = p.price ?? 0;
+        $('pMrp').value = p.mrp ?? '';
+        $('pStock').value = p.stock || 'In Stock';
+        $('pHiddenHome').checked = Boolean(p.hiddenOnHome);
+        $('pFeatures').value = p.features || '';
+        $('pDesc').value = p.description || '';
+        formPhotos = Array.isArray(p.photos) ? [...p.photos] : [];
+        const cats = (p.categories || []).map((c) => c.toLowerCase());
+        document.querySelectorAll('.pCatCheck').forEach((cb) => {
+          cb.checked = cats.includes(cb.value.toLowerCase());
+        });
+      } else {
+        editingOriginalId = null;
+        $('productModalTitle').textContent = 'Add New Watch';
+        $('pId').value = 'TH-' + String(products.length + 1).padStart(3, '0');
+        $('pBrand').value = '';
+        $('pName').value = '';
+        $('pPrice').value = '';
+        $('pMrp').value = '';
+        $('pStock').value = 'In Stock';
+        $('pHiddenHome').checked = false;
+        $('pFeatures').value = '';
+        $('pDesc').value = '';
+        formPhotos = [];
+        document.querySelectorAll('.pCatCheck').forEach((cb) => { cb.checked = false; });
+      }
+      renderPhotoPreviews();
+      $('productModal').classList.add('open');
+    }
+
+    $('addProductBtn').onclick = () => openProductModal(null);
+    $('closeProductModal').onclick = () => $('productModal').classList.remove('open');
+    $('cancelProductBtn').onclick = () => $('productModal').classList.remove('open');
+
+    $('addPhotoUrlBtn').onclick = () => {
+      const url = $('pPhotoUrl').value.trim();
+      if (!url) return;
+      formPhotos.push(url);
+      $('pPhotoUrl').value = '';
+      renderPhotoPreviews();
+    };
+
+    $('pPhotoUpload').onchange = async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        const dataUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(file);
+        });
+        formPhotos.push(dataUrl);
+      }
+      e.target.value = '';
+      renderPhotoPreviews();
+    };
+
+    $('productForm').onsubmit = async (e) => {
+      e.preventDefault();
+      $('productFormMsg').textContent = 'Saving...';
+      const categories = Array.from(document.querySelectorAll('.pCatCheck:checked')).map((c) => c.value);
+      const payload = {
+        id: $('pId').value.trim(),
+        brand: $('pBrand').value.trim(),
+        name: $('pName').value.trim(),
+        price: Number($('pPrice').value) || 0,
+        mrp: Number($('pMrp').value) || Math.round((Number($('pPrice').value) || 0) * 1.35 / 50) * 50,
+        stock: $('pStock').value,
+        hiddenOnHome: $('pHiddenHome').checked,
+        categories,
+        features: $('pFeatures').value.trim(),
+        description: $('pDesc').value.trim(),
+        photos: formPhotos
+      };
+
+      try {
+        const url = editingOriginalId ? `/api/products/${encodeURIComponent(editingOriginalId)}` : '/api/products';
+        const method = editingOriginalId ? 'PUT' : 'POST';
+        const res = await fetch(url, { method, headers: authHeaders(), body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Save failed');
+        $('productModal').classList.remove('open');
+        await loadProducts();
+      } catch (err) {
+        $('productFormMsg').textContent = err.message;
+      }
+    };
+
+    async function deleteProduct(id) {
+      if (!confirm(`Delete watch "${id}" permanently?`)) return;
+      const res = await fetch(`/api/products/${encodeURIComponent(id)}`, { method: 'DELETE', headers: authHeaders() });
+      if (res.ok) await loadProducts();
+      else alert('Delete failed. Please re-login.');
+    }
+
+    async function loadOrders() {
+      const res = await fetch('/api/orders', { headers: authHeaders() });
+      if (res.status === 401) { $('logoutBtn').click(); return; }
+      orders = await res.json();
+      renderOrders();
+      updateStats();
+    }
+
+    function renderOrders() {
+      $('ordersBody').innerHTML = orders.map((o) => {
+        const itemsText = (o.items || []).map((i) => `${i.qty}× ${i.name} (${i.id})`).join('<br>') || '—';
+        const phoneDigits = String(o.phone || '').replace(/\D/g, '');
+        const dt = o.createdAt ? new Date(o.createdAt).toLocaleString('en-IN') : '';
+        return `
+          <tr>
+            <td><span class="id-chip">${esc(o.id)}</span><div style="font-size:11px;color:var(--muted);margin-top:4px;">${esc(dt)}</div></td>
+            <td><strong>${esc(o.customerName)}</strong><div style="font-size:12px;">${esc(o.phone)}</div></td>
+            <td style="max-width:220px;font-size:12px;">${esc(o.address)}, ${esc(o.city)} ${esc(o.pincode)}${o.notes ? `<div style="color:var(--muted)">Note: ${esc(o.notes)}</div>` : ''}</td>
+            <td style="font-size:12px;">${itemsText}</td>
+            <td><strong>₹${Number(o.totalAmount || 0).toLocaleString('en-IN')}</strong><div style="font-size:11px;color:var(--muted);">${esc(o.paymentMethod || '')}</div></td>
+            <td>
+              <select class="js-order-status status-pill status-${esc(o.status || 'Pending')}" data-id="${esc(o.id)}">
+                ${['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'].map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <a class="btn" href="https://wa.me/${esc(phoneDigits)}" target="_blank" rel="noopener">WhatsApp</a>
+                <button class="btn danger js-del-order" data-id="${esc(o.id)}" type="button">Delete</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">No orders received yet.</td></tr>';
+
+      $('ordersBody').querySelectorAll('.js-order-status').forEach((sel) => {
+        sel.onchange = async () => {
+          await fetch(`/api/orders/${encodeURIComponent(sel.dataset.id)}`, {
+            method: 'PATCH',
+            headers: authHeaders(),
+            body: JSON.stringify({ status: sel.value })
+          });
+          await loadOrders();
+        };
+      });
+      $('ordersBody').querySelectorAll('.js-del-order').forEach((btn) => {
+        btn.onclick = async () => {
+          if (!confirm(`Delete order ${btn.dataset.id}?`)) return;
+          await fetch(`/api/orders/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE', headers: authHeaders() });
+          await loadOrders();
+        };
+      });
+    }
+
+    $('refreshOrdersBtn').onclick = loadOrders;
+
+    async function loadSettings() {
+      const res = await fetch('/api/settings');
+      const s = await res.json();
+      $('sShopName').value = s.shopName || '';
+      $('sTagline').value = s.tagline || '';
+      $('sHeroTitle').value = s.heroTitle || '';
+      $('sHeroSubtitle').value = s.heroSubtitle || '';
+      $('sWhatsapp').value = s.whatsapp || '';
+      $('sPhone').value = s.phone || '';
+      $('sEmail').value = s.email || '';
+      $('sInstagram').value = s.instagram || '';
+      $('sCurrency').value = s.currency || '₹';
+      $('sAbout').value = s.about || '';
+      $('sFooter').value = s.footer || '';
+    }
+
+    $('settingsForm').onsubmit = async (e) => {
+      e.preventDefault();
+      $('settingsMsg').textContent = 'Saving...';
+      const payload = {
+        shopName: $('sShopName').value.trim(),
+        tagline: $('sTagline').value.trim(),
+        heroTitle: $('sHeroTitle').value.trim(),
+        heroSubtitle: $('sHeroSubtitle').value.trim(),
+        whatsapp: $('sWhatsapp').value.trim(),
+        phone: $('sPhone').value.trim(),
+        email: $('sEmail').value.trim(),
+        instagram: $('sInstagram').value.trim(),
+        currency: $('sCurrency').value.trim() || '₹',
+        about: $('sAbout').value.trim(),
+        footer: $('sFooter').value.trim()
+      };
+      if ($('sAdminPass').value.trim()) payload.adminPassword = $('sAdminPass').value.trim();
+      const res = await fetch('/api/settings', { method: 'PUT', headers: authHeaders(), body: JSON.stringify(payload) });
+      if (res.ok) {
+        $('sAdminPass').value = '';
+        $('settingsMsg').textContent = 'Settings saved!';
+        setTimeout(() => { $('settingsMsg').textContent = ''; }, 2500);
+      } else {
+        $('settingsMsg').textContent = 'Failed to save settings.';
+      }
+    };
+
+    function updateStats() {
+      $('statProducts').textContent = products.length;
+      $('statOrders').textContent = orders.length;
+      $('statPending').textContent = orders.filter((o) => o.status === 'Pending').length;
+      const rev = orders.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
+      $('statRevenue').textContent = '₹' + rev.toLocaleString('en-IN');
+    }
+
+    checkHealth();
+    if (token) enterDashboard();
+  </script>
+</body>
+</html>
