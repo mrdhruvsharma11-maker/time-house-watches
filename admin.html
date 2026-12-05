@@ -230,6 +230,120 @@
       .form-grid { grid-template-columns: 1fr; }
       .toolbar-filters input, .toolbar-filters select { max-width: 100%; }
     }
+
+    /* ================= PREMIUM ADMIN UPGRADE ================= */
+    :root { --ease-out: cubic-bezier(0.22, 0.8, 0.2, 1); --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); --gold-grad: linear-gradient(115deg, #b98f4a, #e8d3a3 50%, #b98f4a); }
+    body { -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+    ::selection { background: #c5a46d55; }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+    @keyframes panelIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes rowIn { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+
+    .topbar { background: linear-gradient(110deg, rgba(17,18,15,0.96), rgba(40,37,30,0.96)); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 8px 28px rgba(0,0,0,0.18); }
+    .topbar b { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .db-pill::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4ade80; margin-right: 6px; box-shadow: 0 0 0 0 #4ade8088; animation: liveDot 2s infinite; }
+    @keyframes liveDot { 70%, 100% { box-shadow: 0 0 0 8px #4ade8000; } }
+
+    /* Buttons: gold fill slides in + press feedback */
+    .btn { position: relative; overflow: hidden; isolation: isolate; border-radius: 6px; transition: transform 0.25s var(--ease-out), border-color 0.2s, box-shadow 0.25s, color 0.2s; }
+    .btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, #b98f4a, #e8d3a3 55%, #c5a46d); transform: translateX(-101%); transition: transform 0.45s var(--ease-out); }
+    .btn:hover::before { transform: translateX(0); }
+    .btn:hover { color: #11110f; transform: translateY(-2px); box-shadow: 0 10px 22px rgba(185,143,74,0.35); }
+    .btn.danger::before { background: linear-gradient(110deg, #b42318, #e5584b); }
+    .btn.danger:hover { color: #fff; box-shadow: 0 10px 22px rgba(180,35,24,0.3); }
+    .btn:active { transform: scale(0.95); transition-duration: 0.08s; }
+
+    /* Login */
+    .login-card { position: relative; border-radius: 14px; animation: riseIn 0.8s var(--ease-out) both; overflow: hidden; }
+    .login-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gold-grad); background-size: 200% 100%; animation: goldSlide 3s linear infinite; }
+    @keyframes goldSlide { to { background-position: -200% 0; } }
+    .pass-wrap { position: relative; }
+    .pass-wrap input { padding-right: 46px; }
+    .pass-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; background: none; font-size: 17px; color: var(--muted); border-radius: 6px; transition: background 0.2s; }
+    .pass-eye:hover { background: #f1ece1; }
+    .login-card.shake { animation: shake 0.45s; }
+    @keyframes shake { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+    input, select, textarea { border-radius: 8px; transition: border-color 0.25s, box-shadow 0.25s; }
+    input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 4px rgba(197,164,109,0.24); }
+
+    /* Welcome strip */
+    .welcome { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; animation: riseIn 0.7s var(--ease-out) both; }
+    .welcome h2 { font: 500 26px Georgia, serif; }
+    .welcome h2 span { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .welcome small { color: var(--muted); letter-spacing: 0.06em; }
+
+    /* Stat cards */
+    .stat-card { position: relative; overflow: hidden; border-radius: 12px; padding: 18px; transition: transform 0.35s var(--ease-out), box-shadow 0.35s; animation: riseIn 0.7s var(--ease-out) both; }
+    .stat-card:nth-child(2) { animation-delay: 0.07s; } .stat-card:nth-child(3) { animation-delay: 0.14s; } .stat-card:nth-child(4) { animation-delay: 0.21s; }
+    .stat-card::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--gold-grad); transform: scaleX(0.25); transform-origin: left; transition: transform 0.6s var(--ease-out); }
+    .stat-card:hover { transform: translateY(-5px); box-shadow: 0 18px 36px rgba(23,23,21,0.12); }
+    .stat-card:hover::after { transform: scaleX(1); }
+    .stat-card .val { font-size: 32px; font-variant-numeric: tabular-nums; }
+    .stat-card .ico { position: absolute; right: 14px; top: 12px; font-size: 22px; opacity: 0.16; transition: transform 0.4s var(--ease-spring), opacity 0.3s; }
+    .stat-card:hover .ico { transform: scale(1.3) rotate(-8deg); opacity: 0.4; }
+
+    /* Tabs */
+    .tabs { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px; width: fit-content; max-width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { border: 0; background: transparent; border-radius: 8px; white-space: nowrap; transition: background 0.3s var(--ease-out), color 0.3s, transform 0.2s; }
+    .tab-btn:hover { transform: none; background: #f4efe4; }
+    .tab-btn.active { background: linear-gradient(120deg, #24231e, #0c0d0b); box-shadow: 0 6px 16px rgba(17,17,15,0.25); }
+    .tab-badge { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 7px; border-radius: 20px; background: #e8d3a3; color: #11110f; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; animation: badgePop 0.5s var(--ease-spring); }
+    @keyframes badgePop { from { transform: scale(0); } to { transform: scale(1); } }
+
+    /* Panels & tables */
+    .panel { border-radius: 14px; }
+    .panel:not([hidden]) { animation: panelIn 0.5s var(--ease-out) both; }
+    tbody tr { transition: background 0.2s, transform 0.25s var(--ease-out); animation: rowIn 0.5s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 28ms); }
+    tbody tr:hover { background: #faf6ec; }
+    .thumb { transition: transform 0.3s var(--ease-spring); }
+    tbody tr:hover .thumb { transform: scale(1.18) rotate(-3deg); }
+    .stock-pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; background: #dcfce7; color: #166534; }
+    .stock-pill.out { background: #fee2e2; color: #991b1b; }
+    .js-order-status { border-radius: 20px; cursor: pointer; border: 0; padding: 5px 10px; }
+    .orders-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .orders-tools input { max-width: 220px; } .orders-tools select { max-width: 150px; }
+
+    /* Modal */
+    .modal-bg { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    .modal-bg.open .modal-box { animation: riseIn 0.5s var(--ease-out) both; }
+    .modal-box { border-radius: 14px; }
+    .photo-preview-item { border-radius: 8px; transition: transform 0.25s var(--ease-spring); }
+    .photo-preview-item:hover { transform: scale(1.08); }
+
+    /* Admin toast */
+    #aToast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 24px); background: #11110f; color: #e8d8b7; border: 1px solid #c5a46d; padding: 12px 24px; border-radius: 40px; font-size: 13px; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.5s var(--ease-spring); box-shadow: 0 14px 34px rgba(0,0,0,0.3); }
+    #aToast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ====== Mobile: tables turn into neat cards ====== */
+    @media (max-width: 780px) {
+      body { font-size: 15px; }
+      .wrap { padding: 14px 12px 70px; }
+      .topbar { padding: 10px 12px; }
+      .topbar b { font-size: 12px; letter-spacing: 0.1em; }
+      .welcome h2 { font-size: 22px; }
+      .stat-card { padding: 14px; } .stat-card .val { font-size: 24px; }
+      .tabs { width: 100%; }
+      .tab-btn { flex: 1; padding: 12px 14px; }
+      .panel { padding: 14px; }
+      .btn { padding: 11px 14px; min-height: 44px; justify-content: center; }
+      input, select, textarea { font-size: 16px; min-height: 46px; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .toolbar > .btn { width: 100%; }
+      .orders-tools { width: 100%; } .orders-tools input, .orders-tools select { max-width: 100%; flex: 1 1 100%; }
+      table, tbody, tr, td { display: block; width: 100%; min-width: 0; }
+      table { min-width: 0; }
+      thead { display: none; }
+      tbody tr { background: #fff; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; padding: 8px 12px; box-shadow: 0 6px 16px rgba(17,17,15,0.05); }
+      td { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px dashed #eee9e0; padding: 9px 0; text-align: right; max-width: none !important; }
+      td:last-child { border-bottom: 0; }
+      td::before { content: attr(data-label); flex: 0 0 auto; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-dark); text-align: left; }
+      td[colspan] { display: block; text-align: center; } td[colspan]::before { content: none; }
+      td .btn { flex: 1; }
+      .modal-bg { padding: 0; } .modal-box { margin: 0; min-height: 100%; border-radius: 0; width: 100%; padding: 16px; }
+      #aToast { width: calc(100vw - 28px); text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
@@ -771,6 +885,104 @@
       $('statRevenue').textContent = '₹' + rev.toLocaleString('en-IN');
     }
 
+
+    // ===================== PREMIUM ADMIN ADD-ON =====================
+    (function adminUX() {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Toast
+      const t = document.createElement('div'); t.id = 'aToast'; t.setAttribute('role', 'status'); document.body.appendChild(t);
+      let tt; window.adminToast = (m) => { t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2400); };
+
+      // Show / hide password
+      const pi = $('adminPassInput');
+      if (pi) {
+        const w = document.createElement('div'); w.className = 'pass-wrap';
+        pi.parentNode.insertBefore(w, pi); w.appendChild(pi);
+        const eye = document.createElement('button'); eye.type = 'button'; eye.className = 'pass-eye'; eye.setAttribute('aria-label', 'Show or hide password'); eye.textContent = '👁';
+        eye.onclick = () => { pi.type = pi.type === 'password' ? 'text' : 'password'; eye.style.opacity = pi.type === 'text' ? '0.5' : '1'; };
+        w.appendChild(eye);
+      }
+      // Shake the login card on a wrong password
+      const lm = $('loginMsg');
+      if (lm) new MutationObserver(() => {
+        const x = lm.textContent;
+        if (x && x !== 'Verifying...') { const c = $('loginView'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+      }).observe(lm, { childList: true, characterData: true, subtree: true });
+
+      // Welcome strip + stat icons
+      const sg = document.querySelector('.stats-grid');
+      if (sg) {
+        const wl = document.createElement('div'); wl.className = 'welcome';
+        wl.innerHTML = '<h2>Welcome back, <span>Admin</span></h2><small>' + new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '</small>';
+        sg.parentNode.insertBefore(wl, sg);
+        ['⌚', '📦', '⏳', '₹'].forEach((ic, i) => { const c = sg.children[i]; if (c) { const s = document.createElement('span'); s.className = 'ico'; s.textContent = ic; c.appendChild(s); } });
+      }
+
+      // Count-up numbers on the stat cards + pending badge on the Orders tab
+      const shown = {};
+      function countUp(id) {
+        const el = $(id); if (!el) return;
+        const raw = el.textContent; const pre = raw.startsWith('₹') ? '₹' : '';
+        const to = Number(raw.replace(/[^0-9.]/g, '')) || 0; const from = shown[id] || 0; shown[id] = to;
+        if (reduce || from === to) { el.textContent = pre + to.toLocaleString('en-IN'); return; }
+        const t0 = performance.now(), dur = 900;
+        (function step(n) { const p = Math.min(1, (n - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = pre + Math.round(from + (to - from) * e).toLocaleString('en-IN'); if (p < 1) requestAnimationFrame(step); })(t0);
+      }
+      const _us = updateStats;
+      updateStats = function () {
+        _us();
+        ['statProducts', 'statOrders', 'statPending', 'statRevenue'].forEach(countUp);
+        const tb = document.querySelector('[data-tab="ordersTab"]');
+        if (tb) { let b = tb.querySelector('.tab-badge'); const n = orders.filter((o) => o.status === 'Pending').length;
+          if (n) { if (!b) { b = document.createElement('span'); b.className = 'tab-badge'; tb.appendChild(b); } b.textContent = n; } else if (b) b.remove(); }
+      };
+
+      // Orders: search + status filter + CSV export
+      const tools = document.createElement('div'); tools.className = 'orders-tools';
+      tools.innerHTML = '<input id="oSearch" type="search" placeholder="Search name, phone, order ID..."><select id="oStatus"><option value="">All Status</option><option>Pending</option><option>Confirmed</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option></select><button class="btn" id="oExport" type="button">⬇ Export CSV</button>';
+      const ot = document.querySelector('#ordersTab .toolbar'); if (ot) ot.insertBefore(tools, ot.lastElementChild);
+      function filterOrders() {
+        const q = $('oSearch').value.trim().toLowerCase(), st = $('oStatus').value;
+        $('ordersBody').querySelectorAll('tr').forEach((tr) => {
+          if (tr.querySelector('td[colspan]')) return;
+          const sel = tr.querySelector('.js-order-status');
+          const ok = (!st || (sel && sel.value === st)) && (!q || tr.textContent.toLowerCase().includes(q));
+          tr.style.display = ok ? '' : 'none';
+        });
+      }
+      $('oSearch').oninput = filterOrders; $('oStatus').onchange = filterOrders;
+      $('oExport').onclick = () => {
+        if (!orders.length) return adminToast('No orders to export yet');
+        const cols = ['id', 'createdAt', 'customerName', 'phone', 'address', 'city', 'pincode', 'paymentMethod', 'status', 'totalAmount'];
+        const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+        const rows = orders.map((o) => cols.map((c) => q(o[c])).concat(q((o.items || []).map((i) => i.qty + 'x ' + i.name).join(' | '))).join(','));
+        const csv = '\ufeff' + cols.concat('items').join(',') + '\n' + rows.join('\n');
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'time-house-orders.csv'; document.body.appendChild(a); a.click(); a.remove(); adminToast('Orders exported');
+      };
+
+      // Table polish: mobile labels, row stagger, stock pills
+      function enhance(tbody) {
+        const heads = Array.from(tbody.closest('table').querySelectorAll('th')).map((th) => th.textContent.trim());
+        tbody.querySelectorAll('tr').forEach((tr, i) => {
+          tr.style.setProperty('--i', Math.min(i, 14));
+          Array.from(tr.children).forEach((td, j) => {
+            if (heads[j] && !td.hasAttribute('colspan')) td.setAttribute('data-label', heads[j]);
+            if (heads[j] === 'Stock' && !td.querySelector('.stock-pill')) { const s = td.textContent.trim(); td.innerHTML = '<span class="stock-pill' + (/out/i.test(s) ? ' out' : '') + '">' + esc(s) + '</span>'; }
+          });
+        });
+      }
+      ['productsBody', 'ordersBody'].forEach((id) => {
+        const tb = $(id); if (!tb) return;
+        new MutationObserver(() => { enhance(tb); if (id === 'ordersBody') filterOrders(); }).observe(tb, { childList: true });
+      });
+
+      // Toasts for actions that already happen
+      document.addEventListener('change', (e) => { if (e.target.classList && e.target.classList.contains('js-order-status')) adminToast('Order status updated'); });
+      const sm = $('settingsMsg');
+      if (sm) new MutationObserver(() => { if (sm.textContent === 'Settings saved!') adminToast('Store settings saved'); }).observe(sm, { childList: true, characterData: true, subtree: true });
+    })();
     checkHealth();
     if (token) enterDashboard();
   </script>

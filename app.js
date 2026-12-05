@@ -886,6 +886,92 @@
     if (!reduce) render();
   })();
 
+
+  // ===================================================================
+  // PREMIUM UI ADD-ON  (pure enhancement layer – no store logic touched)
+  // ===================================================================
+  (function premiumUI() {
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1. Scroll progress bar + navbar shrink + back-to-top
+    const bar = document.createElement('div');
+    bar.id = 'scrollProgress';
+    document.body.appendChild(bar);
+    const toTop = document.createElement('button');
+    toTop.id = 'toTop'; toTop.type = 'button'; toTop.setAttribute('aria-label', 'Back to top'); toTop.textContent = '↑';
+    toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    document.body.appendChild(toTop);
+    const nav = document.getElementById('nav');
+    let ticking = false;
+    function onScroll() {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      const y = window.scrollY || 0;
+      bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, y / h) : 0) + ')';
+      if (nav) nav.classList.toggle('scrolled', y > 40);
+      toTop.classList.toggle('show', y > 700);
+      ticking = false;
+    }
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+    onScroll();
+
+    // 2. Floating WhatsApp button (uses the shop's own WhatsApp number)
+    const wa = document.createElement('a');
+    wa.id = 'waFloat'; wa.target = '_blank'; wa.rel = 'noopener'; wa.setAttribute('aria-label', 'Chat on WhatsApp');
+    wa.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 12 0 11.9 11.9 0 0 0 1.7 17.8L0 24l6.4-1.7A11.9 11.9 0 0 0 12 24a11.9 11.9 0 0 0 8.5-20.5zM12 21.9a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.8 1 1-3.7-.2-.4A9.9 9.9 0 1 1 12 21.9zm5.4-7.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6a.7.7 0 0 0 0-.6l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.4 3.4 14.6 14.6 0 0 0 5.6 4.9c2 .8 2.8.9 3.8.7a3.2 3.2 0 0 0 2.1-1.5 2.6 2.6 0 0 0 .2-1.5c-.1-.1-.3-.2-.6-.3z"/></svg>';
+    function setWaLink() {
+      const num = String((typeof settings !== 'undefined' && settings && settings.whatsapp) || '').replace(/\D/g, '');
+      if (num) { wa.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent('Hi Time House, I would like to know more about your watches.'); wa.style.display = 'flex'; }
+      else wa.style.display = 'none';
+    }
+    document.body.appendChild(wa);
+    setWaLink();
+    setTimeout(setWaLink, 1500); setTimeout(setWaLink, 4000);
+
+    // 3. Product-card entrance (staggered) + image fade-in. Watches the DOM so it
+    //    works for every re-render (filters, brands, collections, related items).
+    const io = (!reduce && 'IntersectionObserver' in window) ? new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
+    }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' }) : null;
+
+    function enhanceCards(root) {
+      (root || document).querySelectorAll('.grid .card:not([data-fx])').forEach((card, idx) => {
+        card.dataset.fx = '1';
+        const sibs = Array.prototype.indexOf.call(card.parentNode.children, card);
+        card.style.setProperty('--i', String(sibs % 8));
+        const imgWrap = card.querySelector('.img');
+        const img = card.querySelector('.img img');
+        if (img) {
+          const done = () => { img.classList.add('loaded'); if (imgWrap) imgWrap.classList.add('img-ready'); };
+          if (img.complete && img.naturalWidth) done();
+          else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); }
+        } else if (imgWrap) imgWrap.classList.add('img-ready');
+        if (io) { card.classList.add('card-in'); io.observe(card); }
+      });
+    }
+
+    // 4. Little "pop" feedback on hearts and the Bag / Wishlist counters
+    document.addEventListener('click', (e) => {
+      const heart = e.target.closest && e.target.closest('.wish-btn');
+      if (heart && !reduce) { heart.classList.remove('pop'); void heart.offsetWidth; heart.classList.add('pop'); }
+    }, true);
+    ['cartCount', 'wishCount'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      let last = el.textContent;
+      new MutationObserver(() => {
+        if (el.textContent !== last) { last = el.textContent; if (!reduce) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }
+      }).observe(el, { childList: true, characterData: true, subtree: true });
+    });
+
+    // 5. Lock body-state when the product/checkout page is open (used by mobile CSS)
+    const ov = document.getElementById('ov');
+    if (ov) new MutationObserver(() => document.body.classList.toggle('modal-open', ov.classList.contains('open'))).observe(ov, { attributes: true, attributeFilter: ['class'] });
+
+    // Run now, then keep up with every re-render
+    enhanceCards(document);
+    new MutationObserver(() => enhanceCards(document)).observe(document.body, { childList: true, subtree: true });
+  })();
+
   // Bootstrap from backend API (MongoDB / JSON fallback)
   async function initStore() {
     updateNavBadges();
